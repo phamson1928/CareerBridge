@@ -1,0 +1,16 @@
+node_modules
+dist
+src/generated
+.env
+.env.*
+!.env.example
+coverage
+logs
+*.log
+.git
+.vscode
+.idea
+.claude
+.windsurf
+.agents
+tsconfig.tsbuildinfo
