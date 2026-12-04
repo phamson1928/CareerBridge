@@ -1482,7 +1482,9 @@ export class InternshipsService {
     const where: Prisma.InternshipReportWhereInput = {
       ...(query.status ? { status: query.status } : {}),
       ...(query.internshipId ? { internshipId: query.internshipId } : {}),
-      ...(query.semesterId ? { internship: { semesterId: query.semesterId } } : {}),
+      ...(query.semesterId
+        ? { internship: { semesterId: query.semesterId } }
+        : {}),
     };
 
     const [items, total] = await this.prisma.$transaction([

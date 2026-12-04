@@ -25,36 +25,36 @@ import { AuthenticatedAiWorker } from './guards/ai-worker-auth.guard';
 export type PollJobResult =
   | { hasJob: false }
   | {
-    hasJob: true;
-    job: {
-      jobId: string;
-      applicationId: string;
-      attempts: number;
-      internship: {
-        id: string;
-        title: string;
-        department: string | null;
-        description: string;
-        requirements: string | null;
-        workType: string | null;
-        requiredSkills: Array<{
-          name: string;
-          isRequired: boolean;
-          weight: number;
-        }>;
+      hasJob: true;
+      job: {
+        jobId: string;
+        applicationId: string;
+        attempts: number;
+        internship: {
+          id: string;
+          title: string;
+          department: string | null;
+          description: string;
+          requirements: string | null;
+          workType: string | null;
+          requiredSkills: Array<{
+            name: string;
+            isRequired: boolean;
+            weight: number;
+          }>;
+        };
+        cvDownloadUrl: string;
+        cvFileName: string;
+        mimeType: string;
       };
-      cvDownloadUrl: string;
-      cvFileName: string;
-      mimeType: string;
     };
-  };
 
 @Injectable()
 export class AiWorkerService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: SupabaseStorageService,
-  ) { }
+  ) {}
 
   // ==========================================
   // COMPANY PORTAL MANAGEMENT APIS
@@ -590,8 +590,7 @@ export class AiWorkerService {
 
     const workerToken = options?.token?.trim() || '';
     const workerName = options?.workerName?.trim() || 'CareerBridge-Worker';
-    const backendUrl =
-      options?.backendUrl?.trim() || 'http://localhost:3000';
+    const backendUrl = options?.backendUrl?.trim() || 'http://localhost:3000';
 
     const rawEngine = (options?.engine || '').toUpperCase();
     let provider = 'ollama';
