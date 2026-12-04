@@ -13,6 +13,9 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - NODE_OPTIONS=--max-old-space-size=256
+    volumes:
+      # Required by GET /api/v1/ai-worker/download-client to package ai-worker-client.zip
+      - ../ai-worker-client:/app/ai-worker-client:ro
     logging:
       driver: "json-file"
       options:
