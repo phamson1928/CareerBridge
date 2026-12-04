@@ -10,6 +10,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
 import { AiWorkerService } from './ai-worker.service';
 import { AiWorkerAuthGuard } from './guards/ai-worker-auth.guard';
@@ -29,7 +30,10 @@ import { UpdateAiScanSettingsDto } from './dto/update-ai-scan-settings.dto';
 
 @Controller('ai-worker')
 export class AiWorkerController {
-  constructor(private readonly aiWorkerService: AiWorkerService) {}
+  constructor(
+    private readonly aiWorkerService: AiWorkerService,
+    private readonly configService: ConfigService,
+  ) {}
 
   // ==========================================
   // WORKER CLIENT ENDPOINTS
@@ -129,6 +133,7 @@ export class AiWorkerController {
       workerName,
       modelName,
       engine,
+      backendUrl: this.configService.get<string>('BACKEND_PUBLIC_URL') || undefined,
       aiBaseUrl,
       aiApiKey,
     });

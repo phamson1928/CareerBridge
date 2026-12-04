@@ -42,6 +42,11 @@ export function validateEnvironment(
     'http://localhost:5173',
   ).replace(/\/+$/, '');
 
+  config.BACKEND_PUBLIC_URL = readOptionalString(
+    config.BACKEND_PUBLIC_URL,
+    '',
+  ).replace(/\/+$/, '');
+
   config.FILES_BUCKET = readOptionalString(
     config.FILES_BUCKET,
     'internhub-files',
