@@ -1,3 +1,5 @@
+name: careerbridge
+
 services:
   backend:
     build: .
