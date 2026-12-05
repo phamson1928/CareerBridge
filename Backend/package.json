@@ -14,6 +14,8 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main",
     "seed:compiled": "npm run build && node dist/prisma/seed.js",
+    "seed:refresh": "ts-node prisma/refresh-seed-dates.ts",
+    "seed:refresh:compiled": "npm run build && node dist/prisma/refresh-seed-dates.js",
     "db:clear": "node scripts/clear-db.js",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",

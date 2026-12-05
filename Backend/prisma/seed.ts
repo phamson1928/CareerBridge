@@ -8,12 +8,17 @@ import {
   PrismaClient,
   Role,
   UserStatus,
-  SemesterStatus,
   FileType,
   InternshipReportReasonCode,
   InternshipReportStatus,
   EvaluationType,
 } from '../src/generated/prisma/client';
+import {
+  buildSemestersSeedData,
+  computeSeedDeltaDays,
+  shiftOptionalSeedDate,
+  shiftSeedDate,
+} from './seed-date-shift';
 
 import { facultiesData, skillNames } from './seed-data/faculties-skills.data';
 import { lecturersData } from './seed-data/lecturers.data';
@@ -40,8 +45,11 @@ const prisma = new PrismaClient({
 const SEED_PASSWORD = process.env.SEED_PASSWORD || 'Seed@123456';
 
 async function main() {
+  const now = new Date();
+  const deltaDays = computeSeedDeltaDays(now);
   console.log('🚀 Bắt đầu quá trình khởi tạo dữ liệu Seed Data cho CareerBridge...');
   console.log(`🔑 Mật khẩu mặc định cho các tài khoản seed: "${SEED_PASSWORD}"`);
+  console.log(`📆 Dịch chuyển ngày seed theo ngày hiện tại: ${deltaDays >= 0 ? '+' : ''}${deltaDays} ngày`);
 
   // Hash password một lần duy nhất với 10 rounds để tối ưu tốc độ seed
   const defaultPasswordHash = await bcrypt.hash(SEED_PASSWORD, 10);
@@ -92,44 +100,7 @@ async function main() {
   // =========================================================================
   console.log('📅 [3/15] Khởi tạo các Học kỳ theo dòng thời gian chuẩn...');
 
-  const semestersData = [
-    {
-      name: 'Học kỳ 1 (2025 - 2026) - Kỳ Thu',
-      startDate: new Date('2025-09-01T00:00:00.000Z'),
-      endDate: new Date('2025-12-31T23:59:59.000Z'),
-      status: SemesterStatus.COMPLETED,
-    },
-    {
-      name: 'Học kỳ 2 (2025 - 2026) - Kỳ Xuân',
-      startDate: new Date('2026-01-01T00:00:00.000Z'),
-      endDate: new Date('2026-04-30T23:59:59.000Z'),
-      status: SemesterStatus.COMPLETED,
-    },
-    {
-      name: 'Học kỳ Hè (2025 - 2026)',
-      startDate: new Date('2026-05-01T00:00:00.000Z'),
-      endDate: new Date('2026-08-31T23:59:59.000Z'),
-      status: SemesterStatus.COMPLETED,
-    },
-    {
-      name: 'Học kỳ 1 (2026 - 2027) - Kỳ Thu [Hiện tại]',
-      startDate: new Date('2026-09-01T00:00:00.000Z'),
-      endDate: new Date('2026-12-31T23:59:59.000Z'),
-      status: SemesterStatus.MONITORING,
-    },
-    {
-      name: 'Học kỳ 2 (2026 - 2027) - Kỳ Xuân [Đang tuyển dụng]',
-      startDate: new Date('2026-12-01T00:00:00.000Z'),
-      endDate: new Date('2027-03-31T23:59:59.000Z'),
-      status: SemesterStatus.RECRUITING,
-    },
-    {
-      name: 'Học kỳ Hè (2026 - 2027) [Sắp diễn ra]',
-      startDate: new Date('2027-04-01T00:00:00.000Z'),
-      endDate: new Date('2027-07-31T23:59:59.000Z'),
-      status: SemesterStatus.UPCOMING,
-    },
-  ];
+  const semestersData = buildSemestersSeedData(deltaDays);
 
   const semesterMap = new Map<string, string>();
   for (const s of semestersData) {
@@ -280,15 +251,15 @@ async function main() {
         contactEmail: c.email,
         status: c.status,
         reviewedById,
-        reviewedAt: c.reviewedAt,
+        reviewedAt: shiftOptionalSeedDate(c.reviewedAt, deltaDays),
         rejectionReasonCode: c.rejectionReasonCode,
         rejectionReason: c.rejectionReason,
-        submittedAt: c.submittedAt,
-        reviewDueAt: c.reviewDueAt,
+        submittedAt: shiftOptionalSeedDate(c.submittedAt, deltaDays),
+        reviewDueAt: shiftOptionalSeedDate(c.reviewDueAt, deltaDays),
         reviewChecklist: c.reviewChecklist ?? undefined,
         suspensionReasonCode: c.suspensionReasonCode,
         suspensionReason: c.suspensionReason,
-        suspendedAt: c.suspendedAt,
+        suspendedAt: shiftOptionalSeedDate(c.suspendedAt, deltaDays),
         autoAiScanEnabled: c.autoAiScanEnabled ?? false,
       },
       create: {
@@ -305,15 +276,15 @@ async function main() {
         contactEmail: c.email,
         status: c.status,
         reviewedById,
-        reviewedAt: c.reviewedAt,
+        reviewedAt: shiftOptionalSeedDate(c.reviewedAt, deltaDays),
         rejectionReasonCode: c.rejectionReasonCode,
         rejectionReason: c.rejectionReason,
-        submittedAt: c.submittedAt,
-        reviewDueAt: c.reviewDueAt,
+        submittedAt: shiftOptionalSeedDate(c.submittedAt, deltaDays),
+        reviewDueAt: shiftOptionalSeedDate(c.reviewDueAt, deltaDays),
         reviewChecklist: c.reviewChecklist ?? undefined,
         suspensionReasonCode: c.suspensionReasonCode,
         suspensionReason: c.suspensionReason,
-        suspendedAt: c.suspendedAt,
+        suspendedAt: shiftOptionalSeedDate(c.suspendedAt, deltaDays),
         autoAiScanEnabled: c.autoAiScanEnabled ?? false,
       },
     });
@@ -606,14 +577,14 @@ async function main() {
         requirements: it.requirements,
         slots: it.slots,
         filledSlots: it.filledSlots,
-        deadline: it.deadline,
-        startDate: it.startDate,
-        endDate: it.endDate,
+        deadline: shiftOptionalSeedDate(it.deadline, deltaDays),
+        startDate: shiftOptionalSeedDate(it.startDate, deltaDays),
+        endDate: shiftOptionalSeedDate(it.endDate, deltaDays),
         status: it.status,
         moderationReasonCode: it.moderationReasonCode,
         moderationReason: it.moderationReason,
         moderatedById,
-        moderatedAt: it.moderatedAt,
+        moderatedAt: shiftOptionalSeedDate(it.moderatedAt, deltaDays),
       },
       create: {
         id: it.id,
@@ -628,14 +599,14 @@ async function main() {
         requirements: it.requirements,
         slots: it.slots,
         filledSlots: it.filledSlots,
-        deadline: it.deadline,
-        startDate: it.startDate,
-        endDate: it.endDate,
+        deadline: shiftOptionalSeedDate(it.deadline, deltaDays),
+        startDate: shiftOptionalSeedDate(it.startDate, deltaDays),
+        endDate: shiftOptionalSeedDate(it.endDate, deltaDays),
         status: it.status,
         moderationReasonCode: it.moderationReasonCode,
         moderationReason: it.moderationReason,
         moderatedById,
-        moderatedAt: it.moderatedAt,
+        moderatedAt: shiftOptionalSeedDate(it.moderatedAt, deltaDays),
       },
     });
     internshipMap.set(it.id, record.id);
@@ -694,14 +665,14 @@ async function main() {
         aiScore: a.aiScore,
         companyFeedback: a.companyFeedback,
         rejectionReason: a.rejectionReason,
-        appliedAt: a.appliedAt,
-        acceptedAt: a.acceptedAt,
-        rejectedAt: a.rejectedAt,
-        withdrawnAt: a.withdrawnAt,
-        offeredAt: a.offeredAt,
-        offerExpiresAt: a.offerExpiresAt,
+        appliedAt: shiftSeedDate(a.appliedAt, deltaDays),
+        acceptedAt: shiftOptionalSeedDate(a.acceptedAt, deltaDays),
+        rejectedAt: shiftOptionalSeedDate(a.rejectedAt, deltaDays),
+        withdrawnAt: shiftOptionalSeedDate(a.withdrawnAt, deltaDays),
+        offeredAt: shiftOptionalSeedDate(a.offeredAt, deltaDays),
+        offerExpiresAt: shiftOptionalSeedDate(a.offerExpiresAt, deltaDays),
         offerMessage: a.offerMessage,
-        respondedAt: a.respondedAt,
+        respondedAt: shiftOptionalSeedDate(a.respondedAt, deltaDays),
       },
       create: {
         id: a.id,
@@ -714,14 +685,14 @@ async function main() {
         aiScore: a.aiScore,
         companyFeedback: a.companyFeedback,
         rejectionReason: a.rejectionReason,
-        appliedAt: a.appliedAt,
-        acceptedAt: a.acceptedAt,
-        rejectedAt: a.rejectedAt,
-        withdrawnAt: a.withdrawnAt,
-        offeredAt: a.offeredAt,
-        offerExpiresAt: a.offerExpiresAt,
+        appliedAt: shiftSeedDate(a.appliedAt, deltaDays),
+        acceptedAt: shiftOptionalSeedDate(a.acceptedAt, deltaDays),
+        rejectedAt: shiftOptionalSeedDate(a.rejectedAt, deltaDays),
+        withdrawnAt: shiftOptionalSeedDate(a.withdrawnAt, deltaDays),
+        offeredAt: shiftOptionalSeedDate(a.offeredAt, deltaDays),
+        offerExpiresAt: shiftOptionalSeedDate(a.offerExpiresAt, deltaDays),
         offerMessage: a.offerMessage,
-        respondedAt: a.respondedAt,
+        respondedAt: shiftOptionalSeedDate(a.respondedAt, deltaDays),
       },
     });
 
@@ -730,7 +701,7 @@ async function main() {
       await prisma.applicationInterview.upsert({
         where: { applicationId: app.id },
         update: {
-          scheduledAt: a.interview.scheduledAt,
+          scheduledAt: shiftSeedDate(a.interview.scheduledAt, deltaDays),
           mode: a.interview.mode,
           meetingLink: a.interview.meetingLink,
           location: a.interview.location,
@@ -741,7 +712,7 @@ async function main() {
         },
         create: {
           applicationId: app.id,
-          scheduledAt: a.interview.scheduledAt,
+          scheduledAt: shiftSeedDate(a.interview.scheduledAt, deltaDays),
           mode: a.interview.mode,
           meetingLink: a.interview.meetingLink,
           location: a.interview.location,
@@ -765,7 +736,7 @@ async function main() {
             subject: el.subject,
             html: el.html,
             status: el.status,
-            sentAt: el.sentAt,
+            sentAt: shiftOptionalSeedDate(el.sentAt, deltaDays) ?? now,
           },
         });
       }
@@ -831,9 +802,9 @@ async function main() {
       update: {
         status: pl.status,
         academicStatus: pl.academicStatus,
-        startDate: pl.startDate,
-        endDate: pl.endDate,
-        academicClosedAt: pl.academicClosedAt,
+        startDate: shiftOptionalSeedDate(pl.startDate, deltaDays),
+        endDate: shiftOptionalSeedDate(pl.endDate, deltaDays),
+        academicClosedAt: shiftOptionalSeedDate(pl.academicClosedAt, deltaDays),
       },
       create: {
         applicationId: pl.applicationId,
@@ -843,9 +814,9 @@ async function main() {
         semesterId: semId,
         status: pl.status,
         academicStatus: pl.academicStatus,
-        startDate: pl.startDate,
-        endDate: pl.endDate,
-        academicClosedAt: pl.academicClosedAt,
+        startDate: shiftOptionalSeedDate(pl.startDate, deltaDays),
+        endDate: shiftOptionalSeedDate(pl.endDate, deltaDays),
+        academicClosedAt: shiftOptionalSeedDate(pl.academicClosedAt, deltaDays),
       },
     });
 
@@ -859,16 +830,16 @@ async function main() {
             lecturerId: lecturer.id,
             assignedById: academicAdmin.id,
             status: pl.supervision.status,
-            assignedAt: pl.supervision.assignedAt,
-            completedAt: pl.supervision.completedAt,
+            assignedAt: shiftSeedDate(pl.supervision.assignedAt, deltaDays),
+            completedAt: shiftOptionalSeedDate(pl.supervision.completedAt, deltaDays),
           },
           create: {
             placementId: placementRecord.id,
             lecturerId: lecturer.id,
             assignedById: academicAdmin.id,
             status: pl.supervision.status,
-            assignedAt: pl.supervision.assignedAt,
-            completedAt: pl.supervision.completedAt,
+            assignedAt: shiftSeedDate(pl.supervision.assignedAt, deltaDays),
+            completedAt: shiftOptionalSeedDate(pl.supervision.completedAt, deltaDays),
           },
         });
       }
@@ -879,6 +850,11 @@ async function main() {
 
     // Reports (Báo cáo tuần)
     for (const r of pl.reports) {
+      const submittedAt = shiftSeedDate(
+        r.submittedAt || new Date('2026-09-15T00:00:00Z'),
+        deltaDays,
+      );
+      const reviewedAt = shiftOptionalSeedDate(r.reviewedAt, deltaDays);
       await prisma.report.upsert({
         where: { placementId_week: { placementId: placementRecord.id, week: r.week } },
         update: {
@@ -886,8 +862,8 @@ async function main() {
           content: r.content,
           status: r.status,
           feedback: r.feedback,
-          submittedAt: r.submittedAt || new Date('2026-09-15T00:00:00Z'),
-          reviewedAt: r.reviewedAt,
+          submittedAt,
+          reviewedAt,
         },
         create: {
           placementId: placementRecord.id,
@@ -896,14 +872,15 @@ async function main() {
           content: r.content,
           status: r.status,
           feedback: r.feedback,
-          submittedAt: r.submittedAt || new Date('2026-09-15T00:00:00Z'),
-          reviewedAt: r.reviewedAt,
+          submittedAt,
+          reviewedAt,
         },
       });
     }
 
     // Đánh giá Doanh nghiệp
     if (pl.companyEvaluation) {
+      const companyEvalAt = shiftSeedDate(pl.companyEvaluation.submittedAt, deltaDays);
       await prisma.evaluation.upsert({
         where: { placementId_type: { placementId: placementRecord.id, type: EvaluationType.COMPANY } },
         update: {
@@ -911,7 +888,7 @@ async function main() {
           score: pl.companyEvaluation.score,
           criteria: pl.companyEvaluation.criteria,
           comment: pl.companyEvaluation.comment,
-          submittedAt: pl.companyEvaluation.submittedAt,
+          submittedAt: companyEvalAt,
         },
         create: {
           placementId: placementRecord.id,
@@ -920,7 +897,7 @@ async function main() {
           score: pl.companyEvaluation.score,
           criteria: pl.companyEvaluation.criteria,
           comment: pl.companyEvaluation.comment,
-          submittedAt: pl.companyEvaluation.submittedAt,
+          submittedAt: companyEvalAt,
         },
       });
     }
@@ -929,6 +906,7 @@ async function main() {
     if (pl.lecturerEvaluation && pl.supervision) {
       const lecturer = lecturerProfileMap.get(pl.supervision.lecturerEmail);
       if (lecturer) {
+        const lecturerEvalAt = shiftSeedDate(pl.lecturerEvaluation.submittedAt, deltaDays);
         await prisma.evaluation.upsert({
           where: { placementId_type: { placementId: placementRecord.id, type: EvaluationType.LECTURER } },
           update: {
@@ -936,7 +914,7 @@ async function main() {
             score: pl.lecturerEvaluation.score,
             criteria: pl.lecturerEvaluation.criteria,
             comment: pl.lecturerEvaluation.comment,
-            submittedAt: pl.lecturerEvaluation.submittedAt,
+            submittedAt: lecturerEvalAt,
           },
           create: {
             placementId: placementRecord.id,
@@ -945,7 +923,7 @@ async function main() {
             score: pl.lecturerEvaluation.score,
             criteria: pl.lecturerEvaluation.criteria,
             comment: pl.lecturerEvaluation.comment,
-            submittedAt: pl.lecturerEvaluation.submittedAt,
+            submittedAt: lecturerEvalAt,
           },
         });
       }
@@ -1073,7 +1051,7 @@ async function main() {
           status: sr.status,
           adminReply: sr.adminReply ?? null,
           repliedById: sr.adminReply ? academicAdmin.id : null,
-          repliedAt: sr.repliedAt ?? null,
+          repliedAt: shiftOptionalSeedDate(sr.repliedAt, deltaDays),
         },
       });
     }
@@ -1104,7 +1082,7 @@ async function main() {
           reasonDetail: 'Em liên hệ ứng tuyển thì phía đơn vị yêu cầu em chuyển khoản 500k tiền cọc tài liệu và giữ chỗ làm việc, có dấu hiệu thu phí trái quy định.',
           status: InternshipReportStatus.RESOLVED,
           reviewedById: adminUser.id,
-          reviewedAt: new Date('2026-11-03T11:00:00Z'),
+          reviewedAt: shiftSeedDate(new Date('2026-11-03T11:00:00Z'), deltaDays),
           adminNotes: 'Đã xác minh phản ánh của sinh viên là chính xác. Quản trị viên đã hạ tin và chuyển trạng thái tin tuyển dụng sang REJECTED.',
         },
       });
@@ -1129,7 +1107,7 @@ async function main() {
         create: {
           internshipId: it.id,
           viewerUserId: v.userId,
-          firstViewedAt: new Date('2026-11-01T08:00:00Z'),
+          firstViewedAt: shiftSeedDate(new Date('2026-11-01T08:00:00Z'), deltaDays),
           lastViewedAt: new Date(),
         },
       });
