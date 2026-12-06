@@ -39,7 +39,7 @@ import { ReportsService } from './reports.service';
 @Controller('reports')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ReportsController {
-  constructor(private readonly reports: ReportsService) {}
+  constructor(private readonly reports: ReportsService) { }
 
   @Post()
   @Roles(Role.STUDENT)
@@ -63,7 +63,10 @@ export class ReportsController {
   })
   @ApiOkResponse({ description: 'Student reports retrieved.' })
   @ApiAuthErrors()
-  mine(@Query() query: ListReportsQueryDto, @CurrentUser() user: AuthUser) {
+  mine(
+    @Query() query: ListReportsQueryDto,
+    @CurrentUser() user: AuthUser,
+  ) {
     return this.reports.listStudent(query, user);
   }
 
@@ -90,7 +93,10 @@ export class ReportsController {
   })
   @ApiOkResponse({ description: 'Company intern reports retrieved.' })
   @ApiAuthErrors()
-  company(@Query() query: ListReportsQueryDto, @CurrentUser() user: AuthUser) {
+  company(
+    @Query() query: ListReportsQueryDto,
+    @CurrentUser() user: AuthUser,
+  ) {
     return this.reports.listCompany(query, user);
   }
 
@@ -98,8 +104,7 @@ export class ReportsController {
   @Roles(Role.STUDENT, Role.LECTURER, Role.COMPANY, Role.ADMIN)
   @ApiOperation({
     summary: 'Get progress report details by ID',
-    description:
-      'Roles: STUDENT, LECTURER, COMPANY, ADMIN (scoped by placement/supervision).',
+    description: 'Roles: STUDENT, LECTURER, COMPANY, ADMIN (scoped by placement/supervision).',
   })
   @ApiParam({ name: 'id', description: 'Report ID (UUID)' })
   @ApiOkResponse({ description: 'Report details.' })
@@ -132,8 +137,7 @@ export class ReportsController {
   @Roles(Role.STUDENT)
   @ApiOperation({
     summary: 'Submit a report for lecturer review',
-    description:
-      'Role: STUDENT. Transitions status to SUBMITTED and notifies the supervising lecturer.',
+    description: 'Role: STUDENT. Transitions status to SUBMITTED and notifies the supervising lecturer.',
   })
   @ApiParam({ name: 'id', description: 'Report ID (UUID)' })
   @ApiCreatedResponse({ description: 'Report submitted.' })
@@ -147,8 +151,7 @@ export class ReportsController {
   @Roles(Role.LECTURER)
   @ApiOperation({
     summary: 'Review a submitted student report',
-    description:
-      'Role: LECTURER. Approves or requests revision with feedback and notifies the student.',
+    description: 'Role: LECTURER. Approves or requests revision with feedback and notifies the student.',
   })
   @ApiParam({ name: 'id', description: 'Report ID (UUID)' })
   @ApiCreatedResponse({ description: 'Report reviewed.' })
